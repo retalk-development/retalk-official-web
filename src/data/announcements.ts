@@ -31,6 +31,31 @@ export const announcementTypeLabels: Record<AnnouncementType, string> = {
 
 export const announcements = [
   {
+    id: "stamu-aphasia-ver-1-4-1-release",
+    publishedAt: "2026-12-12",
+    type: "update",
+    title: "STAMU Aphasia Ver.1.4.1を公開しました",
+    summary:
+      "STAMU Aphasia Ver.1.4.1を公開しました。訓練機能、教材品質、出題方式、臨床支援機能などを幅広く改善しました。",
+    body: [
+      "STAMU Aphasia Ver.1.4.1をApp Storeで公開しました。",
+      "今回のアップデートでは、失語症のある方の自主訓練や、言語聴覚士による臨床での活用をより支援できるよう、訓練機能・教材・操作性を幅広く改善しました。",
+      "主なアップデート内容:",
+      "・単語理解、意味、音韻、書字、品詞などの訓練画面と操作性の改善",
+      "・課題説明や回答後のフィードバックの見直し",
+      "・名詞語彙のカテゴリー分類・表記の見直し",
+      "・短文・品詞課題の教材品質の改善",
+      "・提示回数の少ない語彙を優先する出題方式の改善",
+      "・利用者の検索・並べ替え・選択画面の改善",
+      "・ST Dashboardの読み込み性能と語彙分析の改善",
+      "・訓練記録の保存やデータ移行処理の改善",
+      "・各種不具合の修正と安定性の向上",
+      "STAMU Aphasiaは、引き続き無料でご利用いただけます。",
+      "今後も、失語症のある方や言語聴覚士の皆さまにとって、より使いやすく、日々のことばのリハビリに役立つアプリを目指して改善を続けてまいります。",
+      "ことばのリハビリを、もっと日常へ。",
+    ],
+  },
+  {
     id: "stamu-aphasia-ver-1-4-release",
     publishedAt: "2026-11-01",
     type: "update",
