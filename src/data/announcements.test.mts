@@ -40,21 +40,29 @@ test("announcement source matches the updates feed schema", () => {
       body: [...item.body],
     })),
   );
-  assert.equal(parsed.items[0]?.id, "stamu-aphasia-ver-1-3-1-release");
-  assert.equal(parsed.items[0]?.publishedAt, "2026-10-22");
+  assert.equal(parsed.items[0]?.id, "stamu-aphasia-ver-1-4-1-release");
+  assert.equal(parsed.items[0]?.publishedAt, "2026-12-12");
   assert.equal(parsed.items[0]?.type, "update");
-  assert.equal(parsed.items[0]?.title, "STAMU Aphasia Ver.1.3.1を公開しました");
-  assert.equal(parsed.items[1]?.id, "stamu-aphasia-ver-1-3-0-release");
-  assert.equal(parsed.items[1]?.publishedAt, "2026-10-17");
+  assert.equal(parsed.items[0]?.title, "STAMU Aphasia Ver.1.4.1を公開しました");
+  assert.equal(parsed.items[1]?.id, "stamu-aphasia-ver-1-4-release");
+  assert.equal(parsed.items[1]?.publishedAt, "2026-11-01");
   assert.equal(parsed.items[1]?.type, "update");
-  assert.equal(parsed.items[1]?.title, "STAMU Aphasia Ver.1.3.0を公開しました");
-  assert.equal(parsed.items[2]?.id, "stamu-aphasia-ver-1-2-release");
-  assert.equal(parsed.items[2]?.publishedAt, "2026-10-08");
+  assert.equal(parsed.items[1]?.title, "STAMU Aphasia Ver.1.4を公開しました");
+  assert.equal(parsed.items[2]?.id, "stamu-aphasia-ver-1-3-1-release");
+  assert.equal(parsed.items[2]?.publishedAt, "2026-10-22");
   assert.equal(parsed.items[2]?.type, "update");
-  assert.equal(parsed.items[2]?.title, "STAMU Aphasia Ver.1.2をリリースしました");
-  assert.equal(parsed.items[3]?.id, "stamu-aphasia-ver-1-0-app-store");
-  assert.equal(parsed.items[3]?.publishedAt, "2026-10-03");
+  assert.equal(parsed.items[2]?.title, "STAMU Aphasia Ver.1.3.1を公開しました");
+  assert.equal(parsed.items[3]?.id, "stamu-aphasia-ver-1-3-0-release");
+  assert.equal(parsed.items[3]?.publishedAt, "2026-10-17");
   assert.equal(parsed.items[3]?.type, "update");
+  assert.equal(parsed.items[3]?.title, "STAMU Aphasia Ver.1.3.0を公開しました");
+  assert.equal(parsed.items[4]?.id, "stamu-aphasia-ver-1-2-release");
+  assert.equal(parsed.items[4]?.publishedAt, "2026-10-08");
+  assert.equal(parsed.items[4]?.type, "update");
+  assert.equal(parsed.items[4]?.title, "STAMU Aphasia Ver.1.2をリリースしました");
+  assert.equal(parsed.items[5]?.id, "stamu-aphasia-ver-1-0-app-store");
+  assert.equal(parsed.items[5]?.publishedAt, "2026-10-03");
+  assert.equal(parsed.items[5]?.type, "update");
   assert.doesNotMatch(serialized, /<script|<\/?[a-z][\s\S]*?>|javascript:|https?:\/\/|www\.|mailto:|data:/i);
 });
 
@@ -92,6 +100,8 @@ test("announcements are ordered newest first", () => {
 });
 
 test("unknown announcement ids are absent from the source", () => {
+  assert.equal(getAnnouncement("stamu-aphasia-ver-1-4-1-release")?.title, "STAMU Aphasia Ver.1.4.1を公開しました");
+  assert.equal(getAnnouncement("stamu-aphasia-ver-1-4-release")?.title, "STAMU Aphasia Ver.1.4を公開しました");
   assert.equal(getAnnouncement("stamu-aphasia-ver-1-3-1-release")?.title, "STAMU Aphasia Ver.1.3.1を公開しました");
   assert.equal(getAnnouncement("stamu-aphasia-ver-1-3-0-release")?.title, "STAMU Aphasia Ver.1.3.0を公開しました");
   assert.equal(getAnnouncement("stamu-aphasia-ver-1-2-release")?.title, "STAMU Aphasia Ver.1.2をリリースしました");
