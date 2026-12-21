@@ -638,6 +638,7 @@
 .lightbox {
   width: min(900px, 94vw);
   max-height: 90dvh;
+  margin: auto;
   padding: 0;
   border: 0;
   border-radius: 12px;
