@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { createPageMetadata } from "@/config/seo";
 import { productScreens, type ProductScreen } from "@/data/product-screens";
 import styles from "./for-st.module.css";
+import {evidenceVisible} from "@/data/evidence/catalog";
 
 const description = "言語聴覚士・STの失語症リハビリと自主練習の管理を支える、支援ダッシュボード、臨床情報、導入判定、評価、リハビリ記録、データ移行など、STAMU Aphasiaの臨床活用をご紹介します。";
 
@@ -222,6 +223,7 @@ export default function ForStPage() {
           </div>
           <AppStoreCta />
         </section>
+        {evidenceVisible && <section style={{maxWidth:"72rem",margin:"2rem auto",padding:"1.5rem",background:"white",borderRadius:"1rem"}}><h2>STAMU Evidence</h2><p>失語症の臨床を支える国内外の文献・論文紹介。</p><Link href="/evidence" style={{color:"#155caf",textDecoration:"underline"}}>文献を探す</Link></section>}
       </main>
       <SiteFooter />
     </>

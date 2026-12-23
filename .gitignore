@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Confidential editorial candidates and build-generated release data
+/.evidence-private/
+/src/data/evidence/catalog.generated.json

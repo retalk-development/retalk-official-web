@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/data/announcements.test.mts"
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/data/announcements.test.mts",
+    "predev": "node scripts/prepare-evidence.mjs",
+    "prebuild": "node scripts/prepare-evidence.mjs",
+    "pretypecheck": "node scripts/prepare-evidence.mjs",
+    "test:evidence": "node --test scripts/evidence.test.mjs"
   },
   "dependencies": {
     "next": "16.3.3",
