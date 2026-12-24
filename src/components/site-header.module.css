@@ -109,7 +109,7 @@
 
 .mobileNav a:last-child { border-bottom: 0; }
 
-@media (max-width: 960px) {
+@media (max-width: 1120px) {
   .desktopNav { display: none; }
   .actions { margin-left: auto; }
   .menuButton { display: grid; position: relative; }

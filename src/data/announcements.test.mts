@@ -40,29 +40,33 @@ test("announcement source matches the updates feed schema", () => {
       body: [...item.body],
     })),
   );
-  assert.equal(parsed.items[0]?.id, "stamu-aphasia-ver-1-4-1-release");
-  assert.equal(parsed.items[0]?.publishedAt, "2026-12-12");
-  assert.equal(parsed.items[0]?.type, "update");
-  assert.equal(parsed.items[0]?.title, "STAMU Aphasia Ver.1.4.1を公開しました");
-  assert.equal(parsed.items[1]?.id, "stamu-aphasia-ver-1-4-release");
-  assert.equal(parsed.items[1]?.publishedAt, "2026-11-01");
+  assert.equal(parsed.items[0]?.id, "stamu-evidence-launch");
+  assert.equal(parsed.items[0]?.publishedAt, "2026-12-24");
+  assert.equal(parsed.items[0]?.type, "news");
+  assert.equal(parsed.items[0]?.title, "STAMU Evidenceを公開しました");
+  assert.equal(parsed.items[1]?.id, "stamu-aphasia-ver-1-4-1-release");
+  assert.equal(parsed.items[1]?.publishedAt, "2026-12-12");
   assert.equal(parsed.items[1]?.type, "update");
-  assert.equal(parsed.items[1]?.title, "STAMU Aphasia Ver.1.4を公開しました");
-  assert.equal(parsed.items[2]?.id, "stamu-aphasia-ver-1-3-1-release");
-  assert.equal(parsed.items[2]?.publishedAt, "2026-10-22");
+  assert.equal(parsed.items[1]?.title, "STAMU Aphasia Ver.1.4.1を公開しました");
+  assert.equal(parsed.items[2]?.id, "stamu-aphasia-ver-1-4-release");
+  assert.equal(parsed.items[2]?.publishedAt, "2026-11-01");
   assert.equal(parsed.items[2]?.type, "update");
-  assert.equal(parsed.items[2]?.title, "STAMU Aphasia Ver.1.3.1を公開しました");
-  assert.equal(parsed.items[3]?.id, "stamu-aphasia-ver-1-3-0-release");
-  assert.equal(parsed.items[3]?.publishedAt, "2026-10-17");
+  assert.equal(parsed.items[2]?.title, "STAMU Aphasia Ver.1.4を公開しました");
+  assert.equal(parsed.items[3]?.id, "stamu-aphasia-ver-1-3-1-release");
+  assert.equal(parsed.items[3]?.publishedAt, "2026-10-22");
   assert.equal(parsed.items[3]?.type, "update");
-  assert.equal(parsed.items[3]?.title, "STAMU Aphasia Ver.1.3.0を公開しました");
-  assert.equal(parsed.items[4]?.id, "stamu-aphasia-ver-1-2-release");
-  assert.equal(parsed.items[4]?.publishedAt, "2026-10-08");
+  assert.equal(parsed.items[3]?.title, "STAMU Aphasia Ver.1.3.1を公開しました");
+  assert.equal(parsed.items[4]?.id, "stamu-aphasia-ver-1-3-0-release");
+  assert.equal(parsed.items[4]?.publishedAt, "2026-10-17");
   assert.equal(parsed.items[4]?.type, "update");
-  assert.equal(parsed.items[4]?.title, "STAMU Aphasia Ver.1.2をリリースしました");
-  assert.equal(parsed.items[5]?.id, "stamu-aphasia-ver-1-0-app-store");
-  assert.equal(parsed.items[5]?.publishedAt, "2026-10-03");
+  assert.equal(parsed.items[4]?.title, "STAMU Aphasia Ver.1.3.0を公開しました");
+  assert.equal(parsed.items[5]?.id, "stamu-aphasia-ver-1-2-release");
+  assert.equal(parsed.items[5]?.publishedAt, "2026-10-08");
   assert.equal(parsed.items[5]?.type, "update");
+  assert.equal(parsed.items[5]?.title, "STAMU Aphasia Ver.1.2をリリースしました");
+  assert.equal(parsed.items[6]?.id, "stamu-aphasia-ver-1-0-app-store");
+  assert.equal(parsed.items[6]?.publishedAt, "2026-10-03");
+  assert.equal(parsed.items[6]?.type, "update");
   assert.doesNotMatch(serialized, /<script|<\/?[a-z][\s\S]*?>|javascript:|https?:\/\/|www\.|mailto:|data:/i);
 });
 
@@ -142,4 +146,11 @@ test("news pages and the JSON feed use the announcement source", () => {
     assert.doesNotMatch(source, /publishedAt\s*:/);
     assert.doesNotMatch(source, /schemaVersion\s*:/);
   }
+});
+
+test("new Evidence announcement and direct home routes are linked", () => {
+  assert.equal(getAnnouncement("stamu-evidence-launch")?.type, "news");
+  assert.match(readFileSync("src/components/home/HomeRenewal.tsx", "utf8"), /href="\/evidence">論文・研究を探す/);
+  assert.match(readFileSync("src/app/news/[id]/page.tsx", "utf8"), /href="\/evidence">STAMU Evidenceで論文を探す/);
+  assert.match(readFileSync("src/config/site.ts", "utf8"), /label: "論文・研究", href: "\/evidence"/);
 });

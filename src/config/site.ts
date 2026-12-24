@@ -9,6 +9,7 @@ export const siteConfig = {
     { label: "STAMU Aphasiaについて", href: "/about" },
     { label: "できること", href: "/features" },
     { label: "STの方へ", href: "/for-st" },
+    { label: "論文・研究", href: "/evidence" },
     { label: "安全性", href: "/safety" },
     { label: "FAQ", href: "/faq" },
     { label: "お知らせ", href: "/news" },

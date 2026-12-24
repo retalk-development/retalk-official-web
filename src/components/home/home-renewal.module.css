@@ -789,3 +789,13 @@
     scroll-behavior: auto;
   }
 }
+
+/* Direct route to the Evidence library without burying it in the ST section. */
+.jumpNav a.evidenceJump {
+  background: #1656a3;
+  color: #ffffff;
+}
+.jumpNav a.evidenceJump:hover {
+  background: #0b3b82;
+  border-color: #0b3b82;
+}
