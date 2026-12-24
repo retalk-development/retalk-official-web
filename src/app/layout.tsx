@@ -27,13 +27,13 @@ export const metadata: Metadata = {
     "言語聴覚士",
     "言語聴覚士アプリ",
   ],
-  robots: withPreviewRobots({ index: true, follow: true }),
+  robots: process.env.STAMU_EVIDENCE_LOCAL_PREVIEW==="1"?{index:false,follow:false,noarchive:true}:withPreviewRobots({ index: true, follow: true }),
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="ja">
-      <body>{children}</body>
+      <body>{process.env.STAMU_EVIDENCE_LOCAL_PREVIEW==="1"&&<p role="status" style={{margin:0,padding:"8px 16px",background:"#e8eff9",color:"#102a43",textAlign:"center"}}>本人限定・審査用、未公開</p>}{children}</body>
     </html>
   );
 }

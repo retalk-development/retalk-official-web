@@ -26,6 +26,7 @@ function robotsOrigin(): string {
 }
 
 export async function GET() {
+  if(process.env.STAMU_EVIDENCE_LOCAL_PREVIEW==="1")return new Response("User-agent: *\nDisallow: /\n",{headers:{"content-type":"text/plain","cache-control":"no-store"}});
   await connection();
   const origin = robotsOrigin().replace(/\/$/, "");
   const body = [

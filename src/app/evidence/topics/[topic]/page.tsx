@@ -14,7 +14,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  const slug=(await params).topic;const topic=topics.find(t=>t.id===slug);
  if(!topic)return {robots:{index:false,follow:false}};
  const m=createPageMetadata({title:topic.title+"｜論文・文献",description:topic.lead,path:topicPath(topic.id)});
- return catalog.preview?{...m,robots:{index:false,follow:false}}:m;
+ return catalog.preview?{...m,alternates:{},openGraph:undefined,twitter:undefined,robots:{index:false,follow:false}}:m;
 }
 export default async function TopicPage({params}:Props){
  const slug=(await params).topic,t=topics.find(t=>t.id===slug);if(!t)notFound();

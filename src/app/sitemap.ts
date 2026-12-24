@@ -16,6 +16,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.4,
   }));
 
-  const evidence = evidencePublic ? [{url: siteUrl + "/evidence", changeFrequency: "weekly" as const, priority: 0.8}, ...catalog.articles.map(a=>({url:siteUrl+evidencePath(a.id),changeFrequency:"monthly" as const,priority:0.6})), ...topics.map(t=>({url:siteUrl+topicPath(t.id),changeFrequency:"weekly" as const,priority:0.7}))] : [];
+  const evidence = evidencePublic ? [{url: siteUrl + "/evidence", changeFrequency: "weekly" as const, priority: 0.8}, ...catalog.articles.map(a=>({url:siteUrl+evidencePath(a.id),lastModified:a.dateModified??catalog.publication_date??undefined,changeFrequency:"monthly" as const,priority:0.6})), ...topics.map(t=>({url:siteUrl+topicPath(t.id),changeFrequency:"weekly" as const,priority:0.7}))] : [];
   return [...pages, ...articles, ...evidence];
 }

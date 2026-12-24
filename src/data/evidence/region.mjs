@@ -1,0 +1,14 @@
+const R010_ID="STE-R010",R010_DOI="10.1371/journal.pone.0319805";
+const recognized=new Set(["日本","米国","国際・多言語","ドイツ","英国","ポーランド","オーストラリア","海外（英語）","中国","ハンガリー","国際文献（スペイン研究チーム）","スウェーデン","ノルウェー","国際文献・中国の研究チーム","中国（レビュー著者所属）","米国（コホート）","英国（多国籍研究のレビュー）","カナダ","フィンランド","国際（アイルランド・オランダ・イタリア）","韓国","アイスランド・米国","英国・米国","デンマーク・英国・スイス","米国・中国","イタリア","スペイン","米国・英国","ギリシャ","中国（国際研究集約）","セルビア","アイルランド","海外（英国；レビュー対象は国際研究）","米国・スペイン","ベルギー","海外","オーストラリア・ニュージーランド","国際","英国・カナダ","フランス","オランダ","キプロス","コロンビア・米国","スイス","スイス・オーストラリア","米国・オーストラリア等","フランス・カナダ・米国","カナダ・フランス","ドイツほか","中国・米国","ベルギー・アルメニア","米国・ドイツ・スウェーデン","国際（スイス・カナダ）","イスラエル・カナダ","豪州","ドイツ（米国共同研究）","国際（英国・米国・オーストラリア）","カナダ・米国","英国・豪州・カナダ・米国等","スロベニア・ギリシャ・米国","国内（日本の研究グループによる国際文献レビュー）"]);
+export function regionClass(a){
+ if(!recognized.has(a.region))throw Error("Unknown evidence region");
+ const id=a.id===R010_ID,doi=decodeURIComponent(String(a.doi).trim()).replace(/^(?:doi:|https?:\/\/(?:dx\.)?doi\.org\/)/i,"").toLowerCase()===R010_DOI;
+ if(id!==doi)throw Error("Evidence region identity mismatch");
+ if(id&&doi)return {domesticRelated:true,label:"国内関連（日本の研究グループによる国際文献レビュー）"};
+ const domesticRelated=a.region==="日本"||a.region==="国内";
+ return {domesticRelated,label:domesticRelated?"国内":a.region};
+}
+export function regionMatches(a,region){
+ return !region||region==="jp"&&regionClass(a).domesticRelated||region==="intl"&&!regionClass(a).domesticRelated;
+}
+

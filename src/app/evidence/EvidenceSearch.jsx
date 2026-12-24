@@ -1,11 +1,13 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";
+import {useEffect,useMemo,useState,useRef} from "react";
+import {regionClass} from "@/data/evidence/region.mjs";
 import {makeEngine} from "@/data/evidence/search.mjs";
 import styles from "./evidence.module.css";
 const themes=["訓練法","予後・回復","評価法","病態・機序","生活・会話支援"];
 const groups=["機能","症状","訓練・支援","予後・評価","失語型・病型"];
 const quickLabels=["呼称","聴理解","復唱","音読","読理解","書字","会話・実用コミュニケーション"];
 const initial={keyword:"",tags:[],region:"",year:"",design:"",theme:"",limit:12,sort:"relevance"};
+const stateKey="stamu-evidence-search-v4-95f94d3d25592759ea6f5c2669320bf025ac6ee5ea4a39f78056a16b228f92ac";
 const path=id=>"/evidence/"+id.toLowerCase();
 function Chip({children,active=false,disabled=false,onClick}){return <button type="button" className={styles.chip} aria-pressed={active} disabled={disabled} onClick={onClick}>{children}</button>}
 export default function EvidenceSearch({catalog}){
@@ -13,15 +15,33 @@ export default function EvidenceSearch({catalog}){
  const [s,update]=useState(initial);
  const [phase,setPhase]=useState("");
  const [restored,setRestored]=useState(false);
+ const returnState=useRef(null), filterRef=useRef(null);
+ // URL is the authoritative list-entry snapshot. Unlike sessionStorage it survives
+ // full-document Back navigation and remains scoped to this history entry.
+ // Fragment keeps search terms out of HTTP request URLs.
+ const save=(snapshot)=>{try{
+   const url=new URL(window.location.href);
+   url.hash="ev="+encodeURIComponent(JSON.stringify({version:stateKey,...snapshot}));
+   window.history.replaceState(window.history.state,"",url);
+ }catch{/* unavailable browser history is safe; do not persist elsewhere */}};
+
  useEffect(()=>{
   const restore=requestAnimationFrame(()=>{
   try {
-   const old=JSON.parse(sessionStorage.getItem("stamu-evidence-search-v1")||"null");
-   if(old&&typeof old==="object"){
+   const old=JSON.parse(window.location.hash.startsWith("#ev=")?decodeURIComponent(window.location.hash.slice(4)):"null");
+   if(old&&typeof old==="object"&&old.version===stateKey){
     const kept={...initial};
     for(const k of ["keyword","region","year","design","theme","sort"])if(typeof old.s?.[k]==="string")kept[k]=old.s[k];
     if(Array.isArray(old.s?.tags))kept.tags=old.s.tags.filter(id=>typeof id==="string"&&e.facetMap.has(id));
     if(Number.isInteger(old.s?.limit))kept.limit=Math.max(12,Math.min(old.s.limit,e.rows.length||12));
+    if(!["","jp","intl"].includes(kept.region))kept.region="";
+    if(!["relevance","new","old","title"].includes(kept.sort))kept.sort="relevance";
+    if(!["",...themes].includes(kept.theme))kept.theme="";
+    if(kept.year&&!e.rows.some(r=>String(r.year)===kept.year))kept.year="";
+    if(kept.design&&!e.rows.some(r=>r.design_group===kept.design))kept.design="";
+    kept.tags=[...new Set(kept.tags)].filter(id=>e.facetMap.get(id)?.section!=="病期");
+    if(old.returnState&&typeof old.returnState.id==="string"&&e.arts.has(old.returnState.id)&&Number.isFinite(old.returnState.scroll)&&old.returnState.scroll>=0)returnState.current=old.returnState;
+    if(filterRef.current)filterRef.current.open=old.detailsOpen===true;
     update(kept);
     if(typeof old.phase==="string"&&e.facetMap.get(old.phase)?.section==="病期")setPhase(old.phase);
    }
@@ -30,7 +50,24 @@ export default function EvidenceSearch({catalog}){
   });
   return ()=>cancelAnimationFrame(restore);
  },[e]);
- useEffect(()=>{if(restored){try{sessionStorage.setItem("stamu-evidence-search-v1",JSON.stringify({s,phase}));}catch{}}},[restored,s,phase]);
+ useEffect(()=>{if(restored)save({s,phase,returnState:returnState.current,detailsOpen:filterRef.current?.open===true});},[restored,s,phase]);
+ useEffect(()=>{
+  if(!restored||!returnState.current)return;
+  const target=returnState.current;
+  let inner;const f=requestAnimationFrame(()=>{inner=requestAnimationFrame(()=>{
+    const link=document.querySelector('[data-evidence-id="'+target.id+'"]');
+    if(link){window.scrollTo(0,target.scroll);link.focus({preventScroll:true});}
+    else window.scrollTo(0,0);
+    returnState.current=null;save({s,phase,returnState:null,detailsOpen:filterRef.current?.open===true});
+  });});return()=>{cancelAnimationFrame(f);if(inner)cancelAnimationFrame(inner)};
+ },[restored,s,phase]);
+ const remember=(ev,id)=>{
+   if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;
+   const snapshot={s,phase,returnState:{id,scroll:window.scrollY},detailsOpen:filterRef.current?.open===true};
+   save(snapshot);
+   // UI return link has the same entry snapshot even if referrer strips fragments.
+   ev.currentTarget.hash="from-evidence="+encodeURIComponent(JSON.stringify({version:stateKey,...snapshot}));
+ };
  const set=(k,v)=>update(old=>({...old,[k]:v,limit:12}));
  const toggle=id=>update(old=>({...old,tags:old.tags.includes(id)?old.tags.filter(t=>t!==id):[...old.tags,id],limit:12}));
  const chosen=[...s.tags,...(phase?[phase]:[])];
@@ -38,14 +75,14 @@ export default function EvidenceSearch({catalog}){
  const facets=e.facets.filter(f=>f.record_ids.length);
  const counts=f=>{const allowed=new Set(e.search({...s,tags:chosen.filter(id=>e.facetMap.get(id)?.axis!==f.axis)}).map(r=>r.id));return f.record_ids.filter(id=>allowed.has(id)).length;};
  const reset=()=>{update(initial);setPhase("")};
- function card(r){const a=e.arts.get(r.id),applicable=facets.filter(f=>f.section!=="病期"&&f.record_ids.includes(r.id));const tags=[...applicable.filter(f=>f.axis==="interventions").slice(0,1),...applicable.filter(f=>f.axis==="language_functions").slice(0,2),...applicable.filter(f=>["symptoms_errors","prognosis_recovery","assessment"].includes(f.axis)).slice(0,1)].slice(0,4);return <article className={styles.card} key={r.id}><div className={styles.meta}><span className={styles.kind}>{r.region==="日本"?"国内":r.region}</span><span>{r.year}</span><span>{r.design_group}</span></div><h3><a href={path(r.id)}>{r.title}</a></h3><p className={styles.population}>{a.population}</p><p>{a.lead}</p><div className={styles.chips}>{tags.map(f=><Chip key={f.id} active={s.tags.includes(f.id)} onClick={()=>toggle(f.id)}>{f.label}</Chip>)}</div></article>}
+ function card(r){const a=e.arts.get(r.id),applicable=facets.filter(f=>f.section!=="病期"&&f.record_ids.includes(r.id));const tags=[...applicable.filter(f=>f.axis==="interventions").slice(0,1),...applicable.filter(f=>f.axis==="language_functions").slice(0,2),...applicable.filter(f=>["symptoms_errors","prognosis_recovery","assessment"].includes(f.axis)).slice(0,1)].slice(0,4);return <article className={styles.card} key={r.id}><div className={styles.meta}><span className={styles.kind}>{regionClass(r).label}</span><span>{r.year}</span><span>{r.design_group}</span></div><h3><a href={path(r.id)} data-evidence-id={r.id} onClick={ev=>remember(ev,r.id)}>{r.title}</a></h3><p className={styles.population}>{a.population}</p><p>{a.lead}</p><div className={styles.chips}>{tags.map(f=><Chip key={f.id} active={s.tags.includes(f.id)} onClick={()=>toggle(f.id)}>{f.label}</Chip>)}</div></article>}
  const years=[...new Set(e.rows.map(r=>r.year))].sort((a,b)=>b-a);
  const designs=[...new Set(e.rows.map(r=>r.design_group))].sort((a,b)=>a.localeCompare(b,"ja"));
  return <>
  <section className={styles.searchArea} aria-label="文献検索"><label className={styles.label} htmlFor="evidence-query">キーワード検索</label><div className={styles.searchBox}><input id="evidence-query" type="search" placeholder="呼称、SFA、SLTA、論文名など" value={s.keyword} onChange={ev=>set("keyword",ev.target.value)}/><button className={styles.plain} type="button" onClick={()=>set("keyword","")}>クリア</button></div>
- <div className={styles.quick}><p>目的から探す</p><div className={styles.chips}>{themes.filter(t=>e.rows.some(r=>r.themes.includes(t))).map(t=><Chip key={t} active={s.theme===t} onClick={()=>set("theme",s.theme===t?"":t)}>{t}</Chip>)}</div></div>
+ <p className={styles.hint}>検索語・条件はブラウザーの履歴に残ります。患者さんの氏名など、個人を特定する情報は入力しないでください。</p><div className={styles.quick}><p>目的から探す</p><div className={styles.chips}>{themes.filter(t=>e.rows.some(r=>r.themes.includes(t))).map(t=><Chip key={t} active={s.theme===t} onClick={()=>set("theme",s.theme===t?"":t)}>{t}</Chip>)}</div></div>
  <div className={styles.quick}><p>よく使うタグ</p><div className={styles.chips}>{quickLabels.map(l=>facets.find(f=>f.label===l)).filter(Boolean).map(f=><Chip key={f.id} active={s.tags.includes(f.id)} onClick={()=>toggle(f.id)}>{f.label}</Chip>)}</div></div></section>
- <details className={styles.filters}><summary>絞り込み・専門タグ</summary><div className={styles.fields}>
+ <details className={styles.filters} ref={filterRef} onToggle={()=>{if(restored)save({s,phase,returnState:returnState.current,detailsOpen:filterRef.current?.open===true})}}><summary>絞り込み・専門タグ</summary><div className={styles.fields}>
  <label>研究地域<select aria-label="研究地域" value={s.region} onChange={ev=>set("region",ev.target.value)}><option value="">すべて</option><option value="jp">国内関連</option><option value="intl">海外・国際</option></select></label>
  <label>発表年<select aria-label="発表年" value={s.year} onChange={ev=>set("year",ev.target.value)}><option value="">すべて</option>{years.map(y=><option key={y}>{y}</option>)}</select></label>
  <label>研究デザイン<select aria-label="研究デザイン" value={s.design} onChange={ev=>set("design",ev.target.value)}><option value="">すべて</option>{designs.map(d=><option key={d}>{d}</option>)}</select></label>
