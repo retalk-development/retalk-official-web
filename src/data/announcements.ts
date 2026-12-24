@@ -31,6 +31,19 @@ export const announcementTypeLabels: Record<AnnouncementType, string> = {
 
 export const announcements = [
   {
+    id: "stamu-evidence-launch",
+    publishedAt: "2026-12-24",
+    type: "news",
+    title: "STAMU Evidenceを公開しました",
+    summary:
+      "失語症の臨床・学習に役立つ国内外の研究を日本語で紹介する文献集「STAMU Evidence」を公式サイトで公開しました。",
+    body: [
+      "初回は50本の文献を掲載しました。症状・予後・訓練法・評価法などから文献を探すことができます。",
+      "各記事では研究方法、結果、著者の考察、臨床での読み解き、研究の限界を整理し、原著とライセンス情報を掲載しています。",
+      "AI支援による独自の日本語解説です。診断や個別の治療方針を代替するものではありません。",
+    ],
+  },
+  {
     id: "stamu-aphasia-ver-1-4-1-release",
     publishedAt: "2026-12-12",
     type: "update",

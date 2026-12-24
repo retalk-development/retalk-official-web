@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { InfoPage } from "@/components/InfoPage";
 import { createPageMetadata } from "@/config/seo";
@@ -54,6 +55,11 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
         {item.body.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
+        {item.id === "stamu-evidence-launch" && (
+          <p className={styles.storeLink}>
+            <Link href="/evidence">STAMU Evidenceで論文を探す</Link>
+          </p>
+        )}
         {item.type === "update" && item.id.startsWith("stamu-aphasia-ver-") && (
           <p className={styles.storeLink}>
             <a href="https://apps.apple.com/jp/app/stamu-aphasia/id6814539319">App StoreでSTAMU Aphasiaを見る</a>

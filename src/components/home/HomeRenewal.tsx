@@ -164,6 +164,7 @@ export function HomeRenewal({ notices }: { notices: readonly NoticeItem[] }) {
             <nav className={styles.jumpNav} aria-label="目的の情報へ移動">
               <a href="#guide">練習の始め方</a>
               <a href="#st">言語聴覚士の方へ</a>
+              <Link className={styles.evidenceJump} href="/evidence">論文・研究を探す</Link>
             </nav>
           </div>
           <div className={styles.scene}>
