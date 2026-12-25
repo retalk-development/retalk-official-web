@@ -23,7 +23,7 @@
 .group{border-top:1px solid #d8e3ef;padding-top:10px}.group h3{font-size:.95rem;margin-bottom:7px;color:#163b67}
 .hint{font-size:.84rem;color:#53667b;margin-top:12px}
 .resultHead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}
-.resultHead h2{font-size:1.18rem;color:#163b67}.resultHead label{display:flex;align-items:center;gap:6px;font-size:.85rem;white-space:nowrap}
+.resultHead h2{font-size:1.18rem;color:#163b67;scroll-margin-top:16px}.resultHead label{display:flex;align-items:center;gap:6px;font-size:.85rem;white-space:nowrap}
 .resultHead select{width:auto;margin:0}
 .card{box-shadow:0 2px 6px #24466b08;margin:12px 0}
 .meta{display:flex;flex-wrap:wrap;gap:8px;color:#49647d;font-size:.85rem;font-weight:600;margin-bottom:8px}
