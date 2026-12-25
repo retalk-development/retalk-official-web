@@ -2,6 +2,7 @@
 import {useEffect,useMemo,useState,useRef,useCallback} from "react";
 import {regionClass} from "@/data/evidence/region.mjs";
 import {makeEngine} from "@/data/evidence/search.mjs";
+import {selectCardFacets} from "@/data/evidence/card-facets.mjs";
 import styles from "./evidence.module.css";
 const themes=["訓練法","予後・回復","評価法","病態・機序","生活・会話支援"];
 const groups=["機能","症状","訓練・支援","予後・評価","失語型・病型"];
@@ -15,7 +16,7 @@ export default function EvidenceSearch({catalog}){
  const [s,update]=useState(initial);
  const [phase,setPhase]=useState("");
  const [restored,setRestored]=useState(false);
- const returnState=useRef(null), filterRef=useRef(null);
+ const returnState=useRef(null), filterRef=useRef(null), resultHeadRef=useRef(null), scrollRequested=useRef(false);
  // URL is the authoritative list-entry snapshot. Unlike sessionStorage it survives
  // full-document Back navigation and remains scoped to this history entry.
  // Fragment keeps search terms out of HTTP request URLs.
@@ -61,6 +62,19 @@ export default function EvidenceSearch({catalog}){
     returnState.current=null;save({s,phase,returnState:null,detailsOpen:filterRef.current?.open===true});
   });});return()=>{cancelAnimationFrame(f);if(inner)cancelAnimationFrame(inner)};
  },[restored,s,phase,save]);
+ // A tag clicked on a result card changes the result set; return to its
+ // heading rather than leaving the reader halfway through a shortened list.
+ // Deliberately do not run this for typing, other controls, or history restore.
+ useEffect(()=>{
+  if(!restored||!scrollRequested.current)return;
+  let inner;const frame=requestAnimationFrame(()=>{inner=requestAnimationFrame(()=>{
+   scrollRequested.current=false;
+   const head=resultHeadRef.current;if(!head)return;
+   head.focus({preventScroll:true});
+   head.scrollIntoView({block:"start",behavior:"auto"});
+  });});
+  return()=>{cancelAnimationFrame(frame);if(inner)cancelAnimationFrame(inner)};
+ },[restored,s.tags,phase]);
  const remember=(ev,id)=>{
    if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;
    const snapshot={s,phase,returnState:{id,scroll:window.scrollY},detailsOpen:filterRef.current?.open===true};
@@ -70,12 +84,17 @@ export default function EvidenceSearch({catalog}){
  };
  const set=(k,v)=>update(old=>({...old,[k]:v,limit:12}));
  const toggle=id=>update(old=>({...old,tags:old.tags.includes(id)?old.tags.filter(t=>t!==id):[...old.tags,id],limit:12}));
+ const chooseCardFacet=f=>{
+  scrollRequested.current=true;
+  if(f.section==="病期"){setPhase(old=>old===f.id?"":f.id);update(old=>({...old,limit:12}));}
+  else toggle(f.id);
+ };
  const chosen=[...s.tags,...(phase?[phase]:[])];
  const result=e.search({...s,tags:chosen}).sort((a,b)=>s.sort==="old"?a.year-b.year||a.id.localeCompare(b.id):s.sort==="title"?a.title.localeCompare(b.title,"ja"):(s.sort==="relevance"?e.score(b,s.keyword)-e.score(a,s.keyword):0)||b.year-a.year||a.id.localeCompare(b.id));
  const facets=e.facets.filter(f=>f.record_ids.length);
  const counts=f=>{const allowed=new Set(e.search({...s,tags:chosen.filter(id=>e.facetMap.get(id)?.axis!==f.axis)}).map(r=>r.id));return f.record_ids.filter(id=>allowed.has(id)).length;};
  const reset=()=>{update(initial);setPhase("")};
- function card(r){const a=e.arts.get(r.id),applicable=facets.filter(f=>f.section!=="病期"&&f.record_ids.includes(r.id));const tags=[...applicable.filter(f=>f.axis==="interventions").slice(0,1),...applicable.filter(f=>f.axis==="language_functions").slice(0,2),...applicable.filter(f=>["symptoms_errors","prognosis_recovery","assessment"].includes(f.axis)).slice(0,1)].slice(0,4);return <article className={styles.card} key={r.id}><div className={styles.meta}><span className={styles.kind}>{regionClass(r).label}</span><span>{r.year}</span><span>{r.design_group}</span></div><h3><a href={path(r.id)} data-evidence-id={r.id} onClick={ev=>remember(ev,r.id)}>{r.title}</a></h3><p className={styles.population}>{a.population}</p><p>{a.lead}</p><div className={styles.chips}>{tags.map(f=><Chip key={f.id} active={s.tags.includes(f.id)} onClick={()=>toggle(f.id)}>{f.label}</Chip>)}</div></article>}
+ function card(r){const a=e.arts.get(r.id),tags=selectCardFacets(facets,r.id,chosen);return <article className={styles.card} key={r.id}><div className={styles.meta}><span className={styles.kind}>{regionClass(r).label}</span><span>{r.year}</span><span>{r.design_group}</span></div><h3><a href={path(r.id)} data-evidence-id={r.id} onClick={ev=>remember(ev,r.id)}>{r.title}</a></h3><p className={styles.population}>{a.population}</p><p>{a.lead}</p><div className={styles.chips}>{tags.map(f=><Chip key={f.id} active={chosen.includes(f.id)} onClick={()=>chooseCardFacet(f)}>{f.label}</Chip>)}</div></article>}
  const years=[...new Set(e.rows.map(r=>r.year))].sort((a,b)=>b-a);
  const designs=[...new Set(e.rows.map(r=>r.design_group))].sort((a,b)=>a.localeCompare(b,"ja"));
  return <>
@@ -89,7 +108,7 @@ export default function EvidenceSearch({catalog}){
  <label>病期<select aria-label="病期" value={phase} onChange={ev=>{setPhase(ev.target.value);set("limit",12)}}><option value="">すべて</option>{facets.filter(f=>f.section==="病期").map(f=><option value={f.id} key={f.id}>{f.label}</option>)}</select></label></div>
  <div className={styles.groups}>{groups.map(g=><section className={styles.group} key={g}><h3>{g}</h3><div className={styles.chips}>{facets.filter(f=>f.section===g).map(f=><Chip key={f.id} active={s.tags.includes(f.id)} disabled={!s.tags.includes(f.id)&&counts(f)===0} onClick={()=>toggle(f.id)}>{f.label} {counts(f)}</Chip>)}</div></section>)}</div>
  <button type="button" className={styles.secondary} onClick={reset}>条件をすべて解除</button><p className={styles.hint}>同じ軸は「いずれか」、異なる軸は「すべて」。関連タグは研究テーマのまとまりであり、同義語や治療効果を意味しません。細かい語はキーワード検索で探せます。</p></details>
- <section aria-label="検索結果"><div className={styles.resultHead}><h2 role="status" aria-live="polite">{result.length}件の文献（{Math.min(s.limit,result.length)}件表示）</h2><label>並び順<select aria-label="並び順" value={s.sort} onChange={ev=>set("sort",ev.target.value)}><option value="relevance">関連度順</option><option value="new">新しい順</option><option value="old">古い順</option><option value="title">タイトル順</option></select></label></div>
+ <section aria-label="検索結果"><div className={styles.resultHead}><h2 ref={resultHeadRef} tabIndex={-1} role="status" aria-live="polite">{result.length}件の文献（{Math.min(s.limit,result.length)}件表示）</h2><label>並び順<select aria-label="並び順" value={s.sort} onChange={ev=>set("sort",ev.target.value)}><option value="relevance">関連度順</option><option value="new">新しい順</option><option value="old">古い順</option><option value="title">タイトル順</option></select></label></div>
  <div className={styles.chips}>{s.tags.map(id=><Chip key={id} active onClick={()=>toggle(id)}>{e.facetMap.get(id)?.label} ×</Chip>)}{phase&&<Chip active onClick={()=>setPhase("")}>{e.facetMap.get(phase)?.label} ×</Chip>}{["theme","region","year","design"].filter(k=>s[k]).map(k=><Chip key={k} active onClick={()=>set(k,"")}>{k==="region"?s[k]==="jp"?"国内関連":"海外・国際":s[k]} ×</Chip>)}</div>
  {result.slice(0,s.limit).map(card)}{!result.length&&<div className={styles.card}><h3>該当する文献がありません</h3><p>検索語を短くしたり、絞り込み条件を解除してみてください。</p><button className={styles.secondary} type="button" onClick={reset}>条件を解除</button></div>}
  {s.limit<result.length&&<button className={styles.secondary+" "+styles.more} type="button" onClick={()=>update(old=>({...old,limit:old.limit+12}))}>さらに表示（残り{result.length-s.limit}件）</button>}</section>
