@@ -1,4 +1,4 @@
-import {admitRelease} from "./release-200.mjs";
+import {admit337} from "./release-337.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -33,7 +33,7 @@ export function prepare(){
  const rr=raw.articles.filter(a=>a.id.startsWith("STE-R")); 
  if(allow.status!=="G0_G3_PASS_G4_PENDING"||allow.public_approval!==false||allow.rows.length!==34||rr.length!==34||new Set(rr.map(a=>a.id)).size!==34||rr.some(a=>!allow.rows.some(r=>r.id===a.id&&r.doi.toLowerCase()===a.doi.toLowerCase()&&r.license_url===a.license_url&&r.public_approval===false&&a.public_approval===false&&conditional.rows.some(c=>c.id===a.id&&c.sha256===crypto.createHash("sha256").update(JSON.stringify(a)).digest("hex")))))throw Error("Final replacement allowlist mismatch");
  }
- const src=preview?read(".evidence-private/articles.json"):admitRelease(fs.readFileSync(path.join(root,"evidence-release/approved.json")),fs.readFileSync(path.join(root,"evidence-release/release-200.json")));
+ const src=preview?read(".evidence-private/articles.json"):admit337(fs.readFileSync(path.join(root,"evidence-release/approved.json")),fs.readFileSync(path.join(root,"evidence-release/release-200.json")),fs.readFileSync(path.join(root,"evidence-release/release-337.json")));
  const idx=preview?read(".evidence-private/search.json"):src.index;
  const out=makeCatalog(src.articles,idx,preview?src.articles.map(a=>a.id):src.approved_ids,preview,src.publication_date,preview?read(".evidence-private/manifest.json"):null,src.dates??null);
  fs.writeFileSync(path.join(root,"src/data/evidence/catalog.generated.json"),JSON.stringify(out));

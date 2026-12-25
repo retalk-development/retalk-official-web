@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useMemo,useState,useRef} from "react";
+import {useEffect,useMemo,useState,useRef,useCallback} from "react";
 import {regionClass} from "@/data/evidence/region.mjs";
 import {makeEngine} from "@/data/evidence/search.mjs";
 import styles from "./evidence.module.css";
@@ -7,7 +7,7 @@ const themes=["訓練法","予後・回復","評価法","病態・機序","生�
 const groups=["機能","症状","訓練・支援","予後・評価","失語型・病型"];
 const quickLabels=["呼称","聴理解","復唱","音読","読理解","書字","会話・実用コミュニケーション"];
 const initial={keyword:"",tags:[],region:"",year:"",design:"",theme:"",limit:12,sort:"relevance"};
-const stateKey="stamu-evidence-search-v4-95f94d3d25592759ea6f5c2669320bf025ac6ee5ea4a39f78056a16b228f92ac";
+const stateKey="stamu-evidence-search-v4-fe3c7c4477acd6c1e32ee868655a8b46eae27a97f1489d11b5e0335ed46b21a2";
 const path=id=>"/evidence/"+id.toLowerCase();
 function Chip({children,active=false,disabled=false,onClick}){return <button type="button" className={styles.chip} aria-pressed={active} disabled={disabled} onClick={onClick}>{children}</button>}
 export default function EvidenceSearch({catalog}){
@@ -19,11 +19,11 @@ export default function EvidenceSearch({catalog}){
  // URL is the authoritative list-entry snapshot. Unlike sessionStorage it survives
  // full-document Back navigation and remains scoped to this history entry.
  // Fragment keeps search terms out of HTTP request URLs.
- const save=(snapshot)=>{try{
+ const save=useCallback((snapshot)=>{try{
    const url=new URL(window.location.href);
    url.hash="ev="+encodeURIComponent(JSON.stringify({version:stateKey,...snapshot}));
    window.history.replaceState(window.history.state,"",url);
- }catch{/* unavailable browser history is safe; do not persist elsewhere */}};
+ }catch{/* unavailable browser history is safe; do not persist elsewhere */}},[]);
 
  useEffect(()=>{
   const restore=requestAnimationFrame(()=>{
@@ -50,7 +50,7 @@ export default function EvidenceSearch({catalog}){
   });
   return ()=>cancelAnimationFrame(restore);
  },[e]);
- useEffect(()=>{if(restored)save({s,phase,returnState:returnState.current,detailsOpen:filterRef.current?.open===true});},[restored,s,phase]);
+ useEffect(()=>{if(restored)save({s,phase,returnState:returnState.current,detailsOpen:filterRef.current?.open===true});},[restored,s,phase,save]);
  useEffect(()=>{
   if(!restored||!returnState.current)return;
   const target=returnState.current;
@@ -60,7 +60,7 @@ export default function EvidenceSearch({catalog}){
     else window.scrollTo(0,0);
     returnState.current=null;save({s,phase,returnState:null,detailsOpen:filterRef.current?.open===true});
   });});return()=>{cancelAnimationFrame(f);if(inner)cancelAnimationFrame(inner)};
- },[restored,s,phase]);
+ },[restored,s,phase,save]);
  const remember=(ev,id)=>{
    if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;
    const snapshot={s,phase,returnState:{id,scroll:window.scrollY},detailsOpen:filterRef.current?.open===true};
