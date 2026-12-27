@@ -31,6 +31,18 @@ export const announcementTypeLabels: Record<AnnouncementType, string> = {
 
 export const announcements = [
   {
+    id: "stamu-aphasia-100-downloads",
+    publishedAt: "2026-12-27",
+    type: "news",
+    title: "STAMU Aphasiaの初回ダウンロード数が100件を突破しました",
+    summary: "2026年10月3日の公開以来、App Storeでの初回ダウンロード数が100件を突破しました（2026年12月26日時点）。",
+    body: [
+      "2026年10月3日の公開以来、App Storeでの初回ダウンロード数が100件を突破しました（2026年12月26日時点）。",
+      "ご利用いただいた皆さま、関心をお寄せいただいた皆さまに、心より感謝申し上げます。",
+      "今後も、失語症のある方の日々のことばの練習や言語聴覚士による支援に役立つよう、使いやすさと品質の向上に取り組んでまいります。",
+    ],
+  },
+  {
     id: "stamu-evidence-launch",
     publishedAt: "2026-12-24",
     type: "news",
