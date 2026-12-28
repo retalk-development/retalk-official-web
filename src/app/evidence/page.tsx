@@ -1,4 +1,3 @@
-import {regionClass} from "@/data/evidence/region.mjs";
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 import {SiteHeader} from "@/components/SiteHeader";
@@ -14,11 +13,11 @@ export function generateMetadata():Metadata{
 }
 export default function EvidencePage(){
  if(!evidenceVisible)notFound();
- const jp=catalog.articles.filter(a=>regionClass(a).domesticRelated).length;
- return <><SiteHeader/><main className={styles.shell}><section className={styles.hero}><p className={styles.eyebrow}>STAMU Evidence｜失語症・言語聴覚療法の文献集</p><h1>臨床の疑問から、<br/>研究を探す。</h1><p>原著に基づく独自の日本語解説。研究方法、結果、臨床での読み解きを整理しました。</p><div className={styles.stats}><span><strong>{catalog.articles.length}</strong> 文献</span><span><strong>{jp}</strong> 国内関連</span><span><strong>{catalog.articles.length-jp}</strong> 海外・国際</span></div></section>
+ const guides=catalog.guides?.length??0;
+ return <><SiteHeader/><main className={styles.shell}><section className={styles.hero}><p className={styles.eyebrow}>STAMU Evidence｜失語症・言語聴覚療法の文献集</p><h1>臨床の疑問から、<br/>研究を探す。</h1><p>原著に基づく研究紹介と、国内文献の原著ガイド。研究紹介と書誌情報のみのガイドを区別して検索できます。</p><div className={styles.stats}><span><strong>{catalog.articles.length+guides}</strong> 文献</span><span><strong>{catalog.articles.length}</strong> 研究紹介</span><span><strong>{guides}</strong> 国内原著ガイド</span></div></section>
  {catalog.preview&&<p className={styles.notice}>非公開の編集候補です。人による臨床監修・一般公開は未完了です。</p>}
  <EvidenceSearch catalog={catalog}/>
- <details className={styles.allLinks}><summary>臨床テーマから文献を探す</summary><ul>{topics.map(t=><li key={t.id}><a href={topicPath(t.id)}>{t.title}（{t.articles.length}件）</a></li>)}</ul></details>
+ <details className={styles.allLinks}><summary>臨床テーマから研究紹介を探す</summary><ul>{topics.map(t=><li key={t.id}><a href={topicPath(t.id)}>{t.title}（{t.articles.length}件）</a></li>)}</ul></details>
  <details className={styles.allLinks}><summary>全記事の一覧（{catalog.articles.length}件）</summary><ul>{catalog.articles.map(a=><li key={a.id}><a href={evidencePath(a.id)}>{a.title_ja}</a></li>)}</ul></details>
- <p className={styles.hint}>AI支援による独自解説です。原著・ライセンス情報は各記事に記載しています。診断や個別の治療方針を代替しません。</p></main><SiteFooter/></>;
+ <p className={styles.hint}>研究紹介はAI支援による独自解説です。原著・ライセンス情報は各記事に記載しています。国内原著ガイドは書誌情報・独自検索タグ・DOIリンクのみで、本文や抄録の転載・要約はありません。診断や個別の治療方針を代替しません。</p></main><SiteFooter/></>;
 }

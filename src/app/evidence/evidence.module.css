@@ -57,3 +57,12 @@
 .allLinks summary{font-weight:700;cursor:pointer;color:#163b67}.allLinks{background:white;border:1px solid #d8e3ef;border-radius:10px;padding:16px}
 .shell a:focus-visible,.shell button:focus-visible,.shell input:focus-visible,.shell select:focus-visible,.shell summary:focus-visible{outline:3px solid #d58a26;outline-offset:3px}
 @media(max-width:700px){.shell{padding:16px 15px 32px}.hero{padding:24px 20px;border-radius:13px}.searchArea,.filters,.card{padding:14px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.groups{grid-template-columns:1fr}.article{padding:20px 16px}.article h1{font-size:1.65rem}.resultHead{align-items:flex-start}.resultHead label{font-size:.8rem}.resultHead select{max-width:120px}.readerNav a{min-height:44px}.card h3 a{display:block;min-height:44px}}
+
+.readerPanel{background:white;border:1px solid #d8e3ef;border-radius:12px;padding:12px;margin:12px 0}
+.readerControls,.readerActions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.readerControls{justify-content:space-between}
+.readerActions{margin-top:12px}
+.readerActions button{min-height:44px;border:1px solid #90afd1;border-radius:8px;padding:9px 12px;background:white;color:#174e86;font-weight:700;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+.readerActions button[aria-pressed=true]{background:#163b67;color:white;border-color:#163b67}
+.readerStatus{border-radius:5px;padding:3px 7px;background:#f3f7fb;color:#405872}
+@media(max-width:450px){.readerControls{align-items:flex-start}.readerActions{display:grid;grid-template-columns:1fr 1fr}.readerActions button{min-width:0}}
