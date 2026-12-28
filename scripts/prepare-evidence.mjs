@@ -1,4 +1,5 @@
-import {admit337} from "./release-337.mjs";
+import {addGuides} from "./guide-600.mjs";
+import {admit500} from "./release-500.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +15,7 @@ export function makeCatalog(articles,index,approvedIds,preview=false,date=null,c
  if(selected.length!==ids.size||new Set(selected.map(a=>a.id)).size!==ids.size||new Set(selected.map(a=>a.doi.toLowerCase())).size!==ids.size)throw Error("Duplicate or missing article");
  for(const a of selected){
   const row=conditionalManifest?.rows?.find(r=>r.id===a.id); const isConditional=preview&&/^STE-[ER]\d{3}$/.test(a.id)&&a.public_approval===false&&conditionalManifest?.mode==="LOCAL_ONLY_CONDITIONAL_G1"&&row?.g1==="ALT_OFFICIAL_PASS_RECOMMENDED"&&row?.approval===false&&row?.license_url===a.license_url&&row?.sha256===crypto.createHash("sha256").update(JSON.stringify(a)).digest("hex")&&!conditionalManifest.withheld.includes(a.id)&&(a.license_url==="https://creativecommons.org/licenses/by/4.0/"||(a.id==="STE-E171"&&a.license_url==="https://creativecommons.org/licenses/by/2.0/"));
-  if((!/^STE-[PN]\d{2,3}$/.test(a.id)&&!isConditional&&!releaseDates?.[a.id])||(!preview&&a.public_approval!==true)||(!isConditional&&!(releaseDates?.[a.id]&&a.id==="STE-E171"&&a.doi==="10.1186/1471-2377-13-158"&&a.license_url==="https://creativecommons.org/licenses/by/2.0/")&&a.license_url!=="https://creativecommons.org/licenses/by/4.0/")||!a.source.startsWith("https://")||fields.some(k=>a[k]==null))throw Error("Article not eligible: "+a.id);
+  if((!/^STE-[PN]\d{2,3}$/.test(a.id)&&!isConditional&&!releaseDates?.[a.id])||(!preview&&a.public_approval!==true)||(!isConditional&&!(releaseDates?.[a.id]&&a.id==="STE-E171"&&a.doi==="10.1186/1471-2377-13-158"&&a.license_url==="https://creativecommons.org/licenses/by/2.0/")&&!(releaseDates?.[a.id]&&/^STE-Y[a-f0-9]{12}$/.test(a.id)&&a.license_url==="https://creativecommons.org/licenses/by/3.0/")&&a.license_url!=="https://creativecommons.org/licenses/by/4.0/")||!a.source.startsWith("https://")||fields.some(k=>a[k]==null))throw Error("Article not eligible: "+a.id);
   if(!Array.isArray(a.procedure)||!a.procedure.every(x=>typeof x==="string"))throw Error("Invalid procedure");
  }
  const rows=index.records.filter(r=>ids.has(r.id)).map(r=>pick(r,["id","doi","title","original_title","year","region","design","design_group","themes","author","study_id","tags_by_axis"]));
@@ -33,10 +34,11 @@ export function prepare(){
  const rr=raw.articles.filter(a=>a.id.startsWith("STE-R")); 
  if(allow.status!=="G0_G3_PASS_G4_PENDING"||allow.public_approval!==false||allow.rows.length!==34||rr.length!==34||new Set(rr.map(a=>a.id)).size!==34||rr.some(a=>!allow.rows.some(r=>r.id===a.id&&r.doi.toLowerCase()===a.doi.toLowerCase()&&r.license_url===a.license_url&&r.public_approval===false&&a.public_approval===false&&conditional.rows.some(c=>c.id===a.id&&c.sha256===crypto.createHash("sha256").update(JSON.stringify(a)).digest("hex")))))throw Error("Final replacement allowlist mismatch");
  }
- const src=preview?read(".evidence-private/articles.json"):admit337(fs.readFileSync(path.join(root,"evidence-release/approved.json")),fs.readFileSync(path.join(root,"evidence-release/release-200.json")),fs.readFileSync(path.join(root,"evidence-release/release-337.json")));
+ const src=preview?read(".evidence-private/articles.json"):admit500(fs.readFileSync(path.join(root,"evidence-release/approved.json")),fs.readFileSync(path.join(root,"evidence-release/release-200.json")),fs.readFileSync(path.join(root,"evidence-release/release-337.json")),fs.readFileSync(path.join(root,"evidence-release/release-500.json")));
  const idx=preview?read(".evidence-private/search.json"):src.index;
- const out=makeCatalog(src.articles,idx,preview?src.articles.map(a=>a.id):src.approved_ids,preview,src.publication_date,preview?read(".evidence-private/manifest.json"):null,src.dates??null);
+ const base=makeCatalog(src.articles,idx,preview?src.articles.map(a=>a.id):src.approved_ids,preview,src.publication_date,preview?read(".evidence-private/manifest.json"):null,src.dates??null);
+ const out=preview?base:addGuides(base,fs.readFileSync(path.join(root,"evidence-release/guide-600.json")));
  fs.writeFileSync(path.join(root,"src/data/evidence/catalog.generated.json"),JSON.stringify(out));
- console.log("Evidence:",out.articles.length,"articles; local preview:",preview);
+ console.log("Evidence:",out.articles.length,"articles;",out.guides?.length??0,"guides; local preview:",preview);
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))prepare();
