@@ -8,7 +8,7 @@ import { createPageMetadata } from "@/config/seo";
 import { productScreens, type ProductScreen } from "@/data/product-screens";
 import styles from "./features.module.css";
 
-const description = "失語症の自主訓練に使える29課題、利用者記録、支援ダッシュボード、臨床情報、評価、リハビリ記録、データ移行など、STAMU Aphasiaの機能をご紹介します。";
+const description = "失語症の自主訓練に使える29課題、コミュニケーション支援（AAC）、利用者記録、支援ダッシュボード、臨床情報、評価、リハビリ記録、データ移行など、STAMU Aphasiaの機能をご紹介します。";
 
 export const metadata: Metadata = createPageMetadata({
   title: "失語症の訓練課題・自主訓練・SLTA記録の機能一覧",
@@ -157,6 +157,7 @@ export default function FeaturesPage() {
               <span>{category.number}</span>{category.title}
             </a>
           ))}
+          <a href="#aac"><span>10</span>コミュニケーション支援（AAC）</a>
         </nav>
 
         <div className={styles.catalog}>
@@ -175,6 +176,15 @@ export default function FeaturesPage() {
             </section>
           ))}
         </div>
+
+        <section id="aac" className={styles.boundary} aria-labelledby="aac-heading">
+          <h2 id="aac-heading">コミュニケーション支援（AAC）</h2>
+          <p>Ver.1.4.2では、ことばの練習とは別に、日常で思いを伝え、相手のことばを理解するための機能を追加しました。</p>
+          <p><strong>伝える：</strong> 絵カードやことばを選び、関連する語を組み合わせて文章を作り、音声で読み上げます。生活場面に応じた語彙やお気に入りを利用できます。</p>
+          <p><strong>聞く：</strong> 相手の発話を端末内で音声認識し、文字で表示します。文字サイズの調整や手動入力・修正もできます。</p>
+          <p>利用者ごとの設定から有効にし、カードの枚数、語彙・場面の表示、読み上げ速度などを調整できます。AACの会話内容や録音は保存しません。音声認識の結果は必要に応じて確認してください。</p>
+          <div><Link href="/news/stamu-aphasia-ver-1-4-2-release">Ver.1.4.2の更新内容を見る <span aria-hidden="true">→</span></Link></div>
+        </section>
 
         <aside className={styles.boundary}>
           <h2>記録は、判断を支えるために。</h2>

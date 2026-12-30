@@ -29,6 +29,10 @@ No environment variable is required for local development. Canonical URLs, Open 
 
 `https://retalk-app.com` and `https://www.retalk-app.com` stay attached to the same Netlify site. After `stamu.jp` is the primary domain, Netlify 301-redirects those hosts to `https://stamu.jp` and keeps the path. Do not remove `retalk-app.com` from the site. `https://www.stamu.jp` should redirect to the apex the same way. If `NEXT_PUBLIC_SITE_URL` is set in Netlify, it must be `https://stamu.jp` or unset, because that variable overrides the production origin above.
 
+## Current public version
+
+STAMU Aphasia Ver.1.4.2（2026-12-28 12:29:14 JST、Japan iTunes Lookup照合）。AAC「伝える」「聞く」を公開。公式サイトとアプリ共通のお知らせは `src/data/announcements.ts` から配信し、研究モードは引き続き試験提供です。
+
 ## Final App Store URL
 
 `siteConfig.appStoreUrl` in `src/config/site.ts` is set to the official App Store page:
