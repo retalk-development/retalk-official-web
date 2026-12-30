@@ -151,7 +151,7 @@ export function HomeRenewal({ notices }: { notices: readonly NoticeItem[] }) {
               。
             </h1>
             <p className={styles.heroLead}>
-              自宅での自主練習から、言語聴覚士による記録・振り返りまで。STAMU Aphasiaは、毎日の練習を支える無料アプリです。
+              自宅での自主練習、日常のコミュニケーションから、言語聴覚士による記録・振り返りまで。STAMU Aphasiaは無料で使えるアプリです。
             </p>
             <div className={styles.store}>
               <AppStoreCta prominent />

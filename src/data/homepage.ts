@@ -113,7 +113,7 @@ export const stFeatureCards = [
   { title: "研究モード（試験提供）", copy: "研究用の訓練・評価・設定・履歴とデータ出力を、Ver.1.4で試験提供中です。" },
 ] as const;
 
-// These answers describe the current public Ver.1.4 capabilities. Research Mode remains a trial offering.
+// These answers describe the current public Ver.1.4.2 capabilities. Research Mode remains a trial offering.
 export const faqItems = [
   {
     question: "無料で使えますか？",
@@ -126,6 +126,10 @@ export const faqItems = [
   {
     question: "どんな訓練がありますか？",
     answer: "6つのカテゴリに29の訓練課題があります。ことばを聞く・読む・話す・書くなどの課題から選び、問題数や選択肢数、課題語などを調整できます。",
+  },
+  {
+    question: "会話を支援する機能はありますか？",
+    answer: "はい。Ver.1.4.2でAAC（拡大・代替コミュニケーション）を追加しました。「伝える」では絵カードやことばを選び、音声で読み上げます。「聞く」では相手のことばを端末内で音声認識して文字で表示し、手動入力や修正もできます。利用者ごとの設定から有効にしてください。AACの会話内容や録音は保存しません。",
   },
   {
     question: "患者情報はクラウドへ送られますか？",
